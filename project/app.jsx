@@ -4,7 +4,8 @@ const { useState, useEffect, useRef } = React;
 /* ============================================================
    CONFIG  ◇ replace FORM_URL with your Microsoft Form link
    ============================================================ */
-const FORM_URL = "https://forms.office.com/r/your-form-id"; // ← replace me
+const FORM_URL = "#apply"; // scrolls to the contact form section
+const FORMSPREE_ID = "mzdojjnl";
 
 /* Tweakable defaults — see Tweaks panel */
 const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
@@ -21,9 +22,7 @@ function ArrowCTA({ large, children, href = FORM_URL }) {
   return (
     <a
       className={`arrow-cta ${large ? "arrow-cta--lg" : ""}`}
-      href={href}
-      target="_blank"
-      rel="noopener noreferrer">
+      href={href}>
       <span className="arrow-cta__label">{children}</span>
       <span className="arrow-cta__arrow" aria-hidden="true">→</span>
     </a>);
@@ -58,7 +57,7 @@ function Nav() {
         <a href="#top" className="brand" aria-label="ORCA KITS — home">
           <span className="brand__logo" role="img" aria-label="ORCA KITS" />
         </a>
-        <a className="nav__cta" href={FORM_URL} target="_blank" rel="noopener noreferrer">
+        <a className="nav__cta" href="#apply">
           <span className="nav__cta-label">CONTACT US</span>
           <span className="arrow">→</span>
         </a>
@@ -644,7 +643,7 @@ function FinalCTA() {
         </div>
 
         <div className="final__cta-wrap reveal">
-          <ArrowCTA large>Apply for Founding Access</ArrowCTA>
+          <ArrowCTA large href="#apply">Apply for Founding Access</ArrowCTA>
         </div>
 
         <div className="final__sig reveal">
@@ -657,6 +656,186 @@ function FinalCTA() {
       </div>
     </section>);
 
+}
+
+/* ============================================================
+   Contact / Fact-Find Form
+   ============================================================ */
+function ContactForm() {
+  const [status, setStatus] = useState("idle");
+  const [errorMsg, setErrorMsg] = useState("");
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    setStatus("submitting");
+    try {
+      const res = await fetch("https://formspree.io/f/" + FORMSPREE_ID, {
+        method: "POST",
+        body: new FormData(e.target),
+        headers: { Accept: "application/json" },
+      });
+      if (res.ok) {
+        setStatus("success");
+      } else {
+        const json = await res.json().catch(() => ({}));
+        setErrorMsg(json.error || "Something went wrong. Please try again.");
+        setStatus("error");
+      }
+    } catch (err) {
+      setErrorMsg("Network error. Please check your connection and try again.");
+      setStatus("error");
+    }
+  }
+
+  return (
+    <section className="cform-section" id="apply">
+      <div className="wrap">
+        <div className="cform-head reveal">
+          <Eyebrow>Founding Access</Eyebrow>
+          <h2 className="h-section cform-title">Tell us about <em style={{ color: "var(--bone)", fontStyle: "normal" }}>your project.</em></h2>
+          <p className="cform-sub">We review every submission personally. BC + Alberta projects only.</p>
+        </div>
+
+        {status === "success" ? (
+          <div className="cform-success reveal">
+            <div className="cform-success__icon">◇</div>
+            <h3 className="cform-success__title">Received.</h3>
+            <p className="cform-success__body">We've got your details and will be in touch shortly.</p>
+          </div>
+        ) : (
+          <form className="cform reveal" onSubmit={handleSubmit} noValidate>
+
+            <fieldset className="cform__group">
+              <legend className="cform__legend">Contact Information</legend>
+              <div className="cform__row cform__row--3">
+                <div className="cform__field">
+                  <label className="cform__label" htmlFor="cf-name">Full Name <span aria-hidden="true">*</span></label>
+                  <input className="cform__input" id="cf-name" name="full_name" type="text" placeholder="Jane Smith" required />
+                </div>
+                <div className="cform__field">
+                  <label className="cform__label" htmlFor="cf-email">Email <span aria-hidden="true">*</span></label>
+                  <input className="cform__input" id="cf-email" name="email" type="email" placeholder="jane@example.com" required />
+                </div>
+                <div className="cform__field">
+                  <label className="cform__label" htmlFor="cf-phone">Phone <span aria-hidden="true">*</span></label>
+                  <input className="cform__input" id="cf-phone" name="phone" type="tel" placeholder="+1 604 000 0000" required />
+                </div>
+              </div>
+              <div className="cform__row cform__row--3">
+                <div className="cform__field">
+                  <label className="cform__label" htmlFor="cf-city">City</label>
+                  <input className="cform__input" id="cf-city" name="city" type="text" placeholder="Vancouver" />
+                </div>
+                <div className="cform__field">
+                  <label className="cform__label" htmlFor="cf-prov">Province / State</label>
+                  <input className="cform__input" id="cf-prov" name="state_province" type="text" placeholder="BC" />
+                </div>
+                <div className="cform__field">
+                  <label className="cform__label" htmlFor="cf-country">Country</label>
+                  <input className="cform__input" id="cf-country" name="country" type="text" placeholder="Canada" />
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset className="cform__group">
+              <legend className="cform__legend">Your Project</legend>
+              <div className="cform__row cform__row--2">
+                <div className="cform__field">
+                  <label className="cform__label" htmlFor="cf-who">Who are you? <span aria-hidden="true">*</span></label>
+                  <select className="cform__select" id="cf-who" name="who_are_you" required defaultValue="">
+                    <option value="" disabled>Select one</option>
+                    <option>Homeowner / DIY</option>
+                    <option>Builder / Contractor</option>
+                    <option>Developer / Operator</option>
+                    <option>Manufacturer / Supplier</option>
+                    <option>Institution / Partner</option>
+                  </select>
+                </div>
+                <div className="cform__field">
+                  <label className="cform__label" htmlFor="cf-problem">Problem you're solving <span aria-hidden="true">*</span></label>
+                  <select className="cform__select" id="cf-problem" name="problem_to_solve" required defaultValue="">
+                    <option value="" disabled>Select one</option>
+                    <option>Affordable / attainable housing</option>
+                    <option>Faster construction delivery</option>
+                    <option>Increase building capacity</option>
+                    <option>Rental income / land utilization</option>
+                    <option>Scalable housing systems</option>
+                  </select>
+                </div>
+              </div>
+              <div className="cform__row cform__row--2">
+                <div className="cform__field">
+                  <label className="cform__label" htmlFor="cf-sector">Sector focus <span aria-hidden="true">*</span></label>
+                  <select className="cform__select" id="cf-sector" name="sector_focus" required defaultValue="">
+                    <option value="" disabled>Select one</option>
+                    <option>ADU / Backyard housing</option>
+                    <option>Single-family / Cabin</option>
+                    <option>Missing middle / Multi-family</option>
+                    <option>Workforce / Community housing</option>
+                    <option>Large-scale / Commercial projects</option>
+                  </select>
+                </div>
+                <div className="cform__field">
+                  <label className="cform__label" htmlFor="cf-scale">Project scale <span aria-hidden="true">*</span></label>
+                  <select className="cform__select" id="cf-scale" name="project_scale" required defaultValue="">
+                    <option value="" disabled>Select one</option>
+                    <option>Single project</option>
+                    <option>Small pipeline (2–10)</option>
+                    <option>Regional pipeline (10–50)</option>
+                    <option>Large-scale deployment (50+)</option>
+                    <option>Exploring opportunities</option>
+                  </select>
+                </div>
+              </div>
+              <div className="cform__row cform__row--2">
+                <div className="cform__field">
+                  <label className="cform__label" htmlFor="cf-timeline">When do you need help? <span aria-hidden="true">*</span></label>
+                  <select className="cform__select" id="cf-timeline" name="timeline" required defaultValue="">
+                    <option value="" disabled>Select one</option>
+                    <option>Immediate</option>
+                    <option>3–6 months</option>
+                    <option>6–12 months</option>
+                    <option>Long-term exploration</option>
+                  </select>
+                </div>
+                <div className="cform__field">
+                  <label className="cform__label" htmlFor="cf-participate">How do you want to participate? <span aria-hidden="true">*</span></label>
+                  <select className="cform__select" id="cf-participate" name="participation_type" required defaultValue="">
+                    <option value="" disabled>Select one</option>
+                    <option>Build a single project using ORCA kits</option>
+                    <option>Deploy multiple projects using ORCA systems</option>
+                    <option>Join the ORCA builder/manufacturing network</option>
+                    <option>Strategic partnership or investment opportunity</option>
+                  </select>
+                </div>
+              </div>
+            </fieldset>
+
+            <fieldset className="cform__group">
+              <legend className="cform__legend">Anything else?</legend>
+              <div className="cform__field">
+                <label className="cform__label" htmlFor="cf-notes">Additional details</label>
+                <textarea className="cform__textarea" id="cf-notes" name="additional_details" rows="5"
+                  placeholder="Tell us more about your project, organization, goals, capabilities, or interest in ORCA." />
+              </div>
+            </fieldset>
+
+            {status === "error" && (
+              <p className="cform__error" role="alert">{errorMsg}</p>
+            )}
+
+            <div className="cform__footer">
+              <button className="cform__submit" type="submit" disabled={status === "submitting"}>
+                <span>{status === "submitting" ? "Submitting…" : "Submit Application"}</span>
+                <span className="cform__submit-arrow" aria-hidden="true">→</span>
+              </button>
+              <p className="cform__note">BC + Alberta only · We respond within 2 business days</p>
+            </div>
+          </form>
+        )}
+      </div>
+    </section>
+  );
 }
 
 /* ============================================================
@@ -768,6 +947,7 @@ function App() {
       <Proof density={tweaks.galleryDensity} />
       {tweaks.showProcess && <Process />}
       <FinalCTA />
+      <ContactForm />
       <Foot />
       <TweaksUI tweaks={tweaks} setTweak={setTweak} />
     </>);
