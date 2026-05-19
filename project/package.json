@@ -1,0 +1,22 @@
+{
+  "name": "orca-kits",
+  "version": "1.0.0",
+  "description": "ORCA KITS - Light-Gauge Steel Flat-Pack Kits landing page",
+  "main": "index.html",
+  "scripts": {
+    "dev": "npx serve .",
+    "start": "npx serve .",
+    "test": "echo \"No tests specified\" && exit 0"
+  },
+  "keywords": [
+    "orca",
+    "kits",
+    "steel",
+    "construction"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@vercel/analytics": "^2.0.1"
+  }
+}
